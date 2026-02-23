@@ -1,0 +1,118 @@
+<div class="login-page">
+
+  <!-- Left panel -->
+  <aside class="left-panel">
+    <div class="left-content">
+      <div class="brand">
+        <span class="brand-z">Z</span>omato
+      </div>
+      <h2 class="left-headline">Good food is<br><em>always cooking.</em></h2>
+      <p class="left-sub">Log in and get your favourite meal delivered in minutes.</p>
+
+      <ul class="perks">
+        <li>
+          <span class="perk-icon">🍕</span>
+          <div><strong>5,000+ Restaurants</strong><span>Every cuisine, every craving</span></div>
+        </li>
+        <li>
+          <span class="perk-icon">🚚</span>
+          <div><strong>30-Min Delivery</strong><span>Hot food at your doorstep</span></div>
+        </li>
+        <li>
+          <span class="perk-icon">⭐</span>
+          <div><strong>Trusted by Millions</strong><span>Rated 4.8 on App Store</span></div>
+        </li>
+      </ul>
+    </div>
+    <div class="left-blob" aria-hidden="true"></div>
+  </aside>
+
+  <!-- Right panel -->
+  <main class="right-panel">
+    <div class="form-card">
+
+      <div class="form-header">
+        <h1>Welcome back</h1>
+        <p>Don't have an account? <a routerLink="/signup" class="link">Sign up</a></p>
+      </div>
+
+      <!-- Error banner -->
+      <div class="error-banner" *ngIf="error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ error }}
+      </div>
+
+      <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm.value)">
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              ngModel
+              required
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="password">Password</label>
+            <a href="#" class="link forgot-link">Forgot password?</a>
+          </div>
+          <div class="input-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              ngModel
+              required
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+            <button type="button" class="toggle-pw" (click)="showPassword = !showPassword" tabindex="-1">
+              <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="loading || loginForm.invalid">
+          <span *ngIf="!loading">Log In</span>
+          <span *ngIf="loading" class="spinner-wrap">
+            <span class="spinner"></span> Logging in…
+          </span>
+        </button>
+
+      </form>
+
+      <p class="terms">
+        By logging in you agree to our <a href="#" class="link">Terms</a> &amp; <a href="#" class="link">Privacy Policy</a>.
+      </p>
+
+    </div>
+  </main>
+
+</div>

@@ -1,0 +1,160 @@
+<section class="rp-page">
+
+  <!-- ── Hero ──────────────────────────────────────────────── -->
+  <header class="rp-hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Find your next favourite spot</p>
+      <h1 class="hero-title">Restaurants<br><em>Near You</em></h1>
+    </div>
+    <div class="hero-blob" aria-hidden="true"></div>
+  </header>
+
+  <!-- ── Controls ──────────────────────────────────────────── -->
+  <div class="controls-bar">
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Search by name, cuisine, address…"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+      />
+      <button *ngIf="searchQuery" class="clear-search" (click)="searchQuery=''; onSearchChange()">✕</button>
+    </div>
+
+    <!-- Cuisine dropdown -->
+    <select
+      class="cuisine-select"
+      [(ngModel)]="selectedCuisine"
+      (ngModelChange)="onCuisineChange()"
+    >
+      <option value="">All Cuisines</option>
+      <option *ngFor="let c of cuisineOptions" [value]="c">{{ c }}</option>
+    </select>
+
+    <!-- Open Now toggle -->
+    <button
+      class="open-toggle"
+      [class.active]="openOnly"
+      (click)="toggleOpenOnly()"
+      [attr.aria-pressed]="openOnly"
+    >
+      <span class="open-dot"></span>
+      Open Now
+    </button>
+
+  </div>
+
+  <!-- ── Loading skeleton ───────────────────────────────────── -->
+  <div class="rp-grid" *ngIf="loading">
+    <div class="skeleton-card" *ngFor="let n of [1,2,3,4,5,6]">
+      <div class="sk-img"></div>
+      <div class="sk-body">
+        <div class="sk-line w70"></div>
+        <div class="sk-line w45"></div>
+        <div class="sk-line w55"></div>
+        <div class="sk-btn"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Error state ────────────────────────────────────────── -->
+  <div class="state-block" *ngIf="!loading && error">
+    <span class="state-icon">😕</span>
+    <p>{{ error }}</p>
+    <button class="btn-red" (click)="loadRestaurants()">Retry</button>
+  </div>
+
+  <!-- ── Empty state ────────────────────────────────────────── -->
+  <div class="state-block" *ngIf="!loading && !error && filteredRestaurants.length === 0">
+    <span class="state-icon">🍽️</span>
+    <p>No restaurants match your filters.</p>
+    <button class="btn-red" (click)="clearFilters()">Clear Filters</button>
+  </div>
+
+  <!-- ── Results count ─────────────────────────────────────── -->
+  <p class="results-count" *ngIf="!loading && !error && filteredRestaurants.length > 0">
+    {{ filteredRestaurants.length }} restaurant{{ filteredRestaurants.length === 1 ? '' : 's' }} found
+  </p>
+
+  <!-- ── Grid ──────────────────────────────────────────────── -->
+  <div class="rp-grid" *ngIf="!loading && !error && filteredRestaurants.length > 0">
+
+    <article
+      class="r-card"
+      *ngFor="let r of filteredRestaurants; trackBy: trackByRestaurant; let i = index"
+      [style.--delay]="i * 0.05 + 's'"
+      (click)="goToDetails(r._id)"
+      role="button"
+      [attr.tabindex]="0"
+      (keydown.enter)="goToDetails(r._id)"
+    >
+      <!-- Image -->
+      <div class="r-img-wrap">
+        <img
+          [src]="r.image || 'https://placehold.co/480x260/1a1a1a/555?text=Restaurant'"
+          [alt]="r.name"
+          loading="lazy"
+        />
+
+        <!-- Open / Closed badge -->
+        <span class="status-badge" [class.closed]="!r.isOpen">
+          <span class="status-dot"></span>
+          {{ r.isOpen ? 'Open' : 'Closed' }}
+        </span>
+
+        <!-- Rating pill -->
+        <span class="rating-pill">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          {{ r.rating.toFixed(1) }}
+        </span>
+      </div>
+
+      <!-- Body -->
+      <div class="r-body">
+        <h3 class="r-name">{{ r.name }}</h3>
+
+        <p class="r-cuisine" *ngIf="r.cuisine.length">
+          {{ r.cuisine.join(' · ') }}
+        </p>
+
+        <p class="r-address" *ngIf="r.address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          {{ r.address }}
+        </p>
+
+        <div class="r-meta">
+          <span class="meta-chip" *ngIf="r.deliveryTime">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            {{ r.deliveryTime }} min
+          </span>
+          <span class="meta-chip" *ngIf="r.minOrderAmount">
+            Min ₹{{ r.minOrderAmount }}
+          </span>
+        </div>
+
+        <button class="view-btn" (click)="$event.stopPropagation(); goToDetails(r._id)">
+          View Menu
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+    </article>
+
+  </div>
+
+</section>

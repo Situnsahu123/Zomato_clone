@@ -1,0 +1,146 @@
+<section class="orders-page">
+
+  <!-- ── Hero ──────────────────────────────────────────────── -->
+  <header class="orders-hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Track every bite</p>
+      <h1 class="hero-title">My <em>Orders</em></h1>
+    </div>
+    <div class="hero-blob" aria-hidden="true"></div>
+  </header>
+
+  <!-- ── Loading skeleton ───────────────────────────────────── -->
+  <div class="orders-list" *ngIf="loading">
+    <div class="sk-card" *ngFor="let n of [1,2,3]">
+      <div class="sk-top">
+        <div class="sk-line w50"></div>
+        <div class="sk-badge"></div>
+      </div>
+      <div class="sk-line w30"></div>
+      <div class="sk-line w70"></div>
+      <div class="sk-progress"></div>
+    </div>
+  </div>
+
+  <!-- ── Error ──────────────────────────────────────────────── -->
+  <div class="state-block" *ngIf="!loading && error">
+    <span class="state-icon">⚠️</span>
+    <p>{{ error }}</p>
+    <button class="btn-red" (click)="loadOrders()">Retry</button>
+  </div>
+
+  <!-- ── Empty ──────────────────────────────────────────────── -->
+  <div class="state-block" *ngIf="!loading && !error && orders.length === 0">
+    <span class="state-icon">📋</span>
+    <h2>No orders yet</h2>
+    <p>Looks like you haven't ordered anything. Time to fix that!</p>
+    <a class="btn-red" routerLink="/restaurant">Browse Restaurants</a>
+  </div>
+
+  <!-- ── Order count ────────────────────────────────────────── -->
+  <p class="orders-count" *ngIf="!loading && !error && orders.length > 0">
+    {{ orders.length }} order{{ orders.length === 1 ? '' : 's' }}
+  </p>
+
+  <!-- ── Orders list ────────────────────────────────────────── -->
+  <div class="orders-list" *ngIf="!loading && !error && orders.length > 0">
+
+    <article
+      class="order-card"
+      *ngFor="let order of orders; trackBy: trackByOrder; let i = index"
+      [style.--delay]="i * 0.06 + 's'"
+      [class.cancelled]="order.status === 'Cancelled'"
+    >
+
+      <!-- ── Card header ───────────────────────────────────── -->
+      <div class="card-header" (click)="toggleExpand(order._id)" role="button" tabindex="0"
+           (keydown.enter)="toggleExpand(order._id)">
+
+        <div class="header-left">
+          <p class="restaurant-name">{{ getRestaurantName(order) }}</p>
+          <p class="order-date">{{ order.createdAt | date:'d MMM y, h:mm a' }}</p>
+        </div>
+
+        <div class="header-right">
+          <span class="status-badge" [ngClass]="order.status.toLowerCase()">
+            <span class="status-dot"></span>
+            {{ order.status === 'OnTheWay' ? 'On the Way' : order.status }}
+          </span>
+          <span class="order-total">₹{{ order.totalAmount }}</span>
+          <svg
+            class="chevron"
+            [class.open]="isExpanded(order._id)"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          >
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+
+      </div>
+
+      <!-- ── Status progress tracker ───────────────────────── -->
+      <div class="progress-bar" *ngIf="order.status !== 'Cancelled'">
+        <div
+          class="progress-fill"
+          [style.width]="getStatusStep(order.status) === -1 ? '100%' :
+                         (getStatusStep(order.status) / 3 * 100) + '%'"
+          [class.delivered]="order.status === 'Delivered'"
+        ></div>
+        <div class="progress-steps">
+          <span
+            *ngFor="let step of ['Pending','Preparing','OnTheWay','Delivered']"
+            class="step"
+            [class.done]="getStatusStep(order.status) >= getStatusStep(step)"
+          >
+            <span class="step-dot"></span>
+            <span class="step-label">{{ step === 'OnTheWay' ? 'On Way' : step }}</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ── Expanded items ─────────────────────────────────── -->
+      <div class="order-items" [class.visible]="isExpanded(order._id)">
+        <div class="items-inner">
+
+          <div class="item-row" *ngFor="let item of order.items">
+            <span class="item-qty">{{ item.quantity }}×</span>
+            <span class="item-name">{{ item.name }}</span>
+            <span class="item-price">₹{{ item.price * item.quantity }}</span>
+          </div>
+
+          <div class="items-divider"></div>
+
+          <div class="items-summary">
+            <span>Payment</span>
+            <span class="summary-val">{{ order.paymentMethod }}</span>
+          </div>
+          <div class="items-summary" *ngIf="order.address?.city">
+            <span>Delivered to</span>
+            <span class="summary-val">{{ order.address.street }}, {{ order.address.city }}</span>
+          </div>
+          <div class="items-summary total-row">
+            <span>Total</span>
+            <span class="summary-val total-val">₹{{ order.totalAmount }}</span>
+          </div>
+
+          <!-- Cancel button — only for Pending orders -->
+          <button
+            class="cancel-btn"
+            *ngIf="order.status === 'Pending'"
+            (click)="cancelOrder(order)"
+            [disabled]="isCancelling(order._id)"
+          >
+            <span *ngIf="!isCancelling(order._id)">Cancel Order</span>
+            <span *ngIf="isCancelling(order._id)" class="spinner-wrap">
+              <span class="spinner"></span> Cancelling…
+            </span>
+          </button>
+
+        </div>
+      </div>
+
+    </article>
+
+  </div>
+
+</section>

@@ -1,0 +1,301 @@
+/* ─── Tokens ──────────────────────────────────────────────────────────────── */
+:host {
+  --red:       #e23744;
+  --red-dark:  #c52d3a;
+  --bg:        #0c0c0c;
+  --bg-card:   #161616;
+  --bg-lift:   #1e1e1e;
+  --border:    rgba(255,255,255,0.08);
+  --text:      #f2f2f2;
+  --muted:     #888;
+  --subtle:    #555;
+  --ease:      cubic-bezier(.4,0,.2,1);
+  --font:      'Georgia', 'Times New Roman', serif;
+}
+
+/* ─── Page shell ──────────────────────────────────────────────────────────── */
+.signup-page {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* ─── Left panel ──────────────────────────────────────────────────────────── */
+.left-panel {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 60%, rgba(226,55,68,.18) 0%, transparent 65%),
+    #0f0f0f;
+  padding: 60px 56px;
+
+  @media (max-width: 800px) { display: none; }
+}
+
+.left-content {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+}
+
+.brand {
+  font-family: var(--font);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 48px;
+  letter-spacing: -.5px;
+}
+
+.brand-z {
+  color: var(--red);
+  font-style: italic;
+}
+
+.left-headline {
+  font-family: var(--font);
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+  margin: 0 0 18px;
+
+  em { font-style: italic; color: var(--red); }
+}
+
+.left-sub {
+  font-size: .95rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0 0 44px;
+}
+
+.perks {
+  list-style: none;
+  padding: 0; margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+.perk-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.perks li div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  span {
+    font-size: .78rem;
+    color: var(--subtle);
+  }
+}
+
+.left-blob {
+  position: absolute;
+  bottom: -160px; right: -160px;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226,55,68,.1), transparent 70%);
+  pointer-events: none;
+}
+
+/* ─── Right panel ─────────────────────────────────────────────────────────── */
+.right-panel {
+  width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  background: var(--bg-card);
+  border-left: 1px solid var(--border);
+
+  @media (max-width: 800px) {
+    width: 100%;
+    border-left: none;
+  }
+}
+
+.form-card {
+  width: 100%;
+  max-width: 360px;
+  animation: fadeUp .4s var(--ease) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.form-header {
+  margin-bottom: 28px;
+
+  h1 {
+    font-family: var(--font);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: .875rem;
+    color: var(--muted);
+    margin: 0;
+  }
+}
+
+/* ─── Error banner ────────────────────────────────────────────────────────── */
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(226,55,68,.1);
+  border: 1px solid rgba(226,55,68,.3);
+  border-radius: 10px;
+  color: #f87171;
+  font-size: .83rem;
+  margin-bottom: 20px;
+  animation: fadeUp .25s var(--ease);
+
+  svg { width: 16px; height: 16px; flex-shrink: 0; }
+}
+
+/* ─── Form fields ─────────────────────────────────────────────────────────── */
+.field {
+  margin-bottom: 18px;
+
+  label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .field-icon {
+    position: absolute;
+    left: 13px;
+    width: 15px; height: 15px;
+    color: var(--subtle);
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    padding: .7rem .7rem .7rem 2.6rem;
+    background: var(--bg-lift);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: .9rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+
+    &::placeholder { color: var(--subtle); }
+
+    &:focus {
+      border-color: rgba(226,55,68,.5);
+      box-shadow: 0 0 0 3px rgba(226,55,68,.08);
+    }
+  }
+}
+
+.toggle-pw {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--subtle);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  transition: color .2s;
+
+  svg { width: 16px; height: 16px; }
+  &:hover { color: var(--muted); }
+}
+
+/* ─── Submit button ───────────────────────────────────────────────────────── */
+.btn-submit {
+  width: 100%;
+  padding: .8rem;
+  background: var(--red);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background .2s, transform .15s;
+
+  &:hover:not(:disabled) { background: var(--red-dark); }
+  &:active:not(:disabled) { transform: scale(.98); }
+  &:disabled { opacity: .55; cursor: default; }
+}
+
+.spinner-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Links & terms ───────────────────────────────────────────────────────── */
+.link {
+  color: var(--red);
+  font-weight: 600;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.terms {
+  margin-top: 20px;
+  font-size: .75rem;
+  color: var(--subtle);
+  text-align: center;
+  line-height: 1.6;
+}

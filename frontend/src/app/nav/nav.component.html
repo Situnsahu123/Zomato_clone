@@ -1,0 +1,151 @@
+<!-- Overlay -->
+<div
+  class="nav-overlay"
+  [class.active]="isMenuOpen || isSearchOpen"
+  (click)="closeAll()"
+  aria-hidden="true"
+></div>
+
+<!-- Navbar -->
+<nav class="navbar" [class.scrolled]="isScrolled" [class.search-open]="isSearchOpen">
+  <div class="nav-inner">
+
+    <!-- Logo -->
+    <a class="logo" routerLink="/home" (click)="closeAll()" aria-label="Zomato Home">
+      <span class="logo-z">Z</span>omato
+    </a>
+
+    <!-- Desktop links -->
+    <ul class="nav-links" role="list">
+      <li *ngFor="let link of navLinks">
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: link.exact }"
+          (click)="closeAll()"
+          class="nav-link"
+        >
+          <span class="link-icon">{{ link.icon }}</span>
+          <span class="link-label">{{ link.label }}</span>
+          <span class="link-dot"></span>
+        </a>
+      </li>
+    </ul>
+
+    <!-- Right actions -->
+    <div class="nav-actions">
+      <!-- Search toggle -->
+      <button
+        class="action-btn search-btn"
+        (click)="toggleSearch()"
+        [class.active]="isSearchOpen"
+        [attr.aria-label]="isSearchOpen ? 'Close search' : 'Open search'"
+        [attr.aria-expanded]="isSearchOpen"
+      >
+        <svg *ngIf="!isSearchOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <svg *ngIf="isSearchOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Cart (desktop) -->
+      <a routerLink="/cart" class="action-btn cart-btn" aria-label="Cart" (click)="closeAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/>
+        </svg>
+        <span class="cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      </a>
+
+      <!-- Logout (desktop) -->
+      <button class="logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Logout</span>
+      </button>
+
+      <!-- Hamburger (mobile) -->
+      <button
+        class="hamburger"
+        (click)="toggleMenu()"
+        [class.open]="isMenuOpen"
+        [attr.aria-label]="isMenuOpen ? 'Close menu' : 'Open menu'"
+        [attr.aria-expanded]="isMenuOpen"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search panel -->
+  <div class="search-panel" [class.visible]="isSearchOpen" role="search">
+    <form class="search-form" (ngSubmit)="onSearch()">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input
+        class="search-input"
+        type="text"
+        [(ngModel)]="searchQuery"
+        name="search"
+        placeholder="Search for food, restaurants, cuisines…"
+        autocomplete="off"
+        [attr.aria-hidden]="!isSearchOpen"
+      />
+      <button type="submit" class="search-submit" [disabled]="!searchQuery.trim()">
+        Search
+      </button>
+    </form>
+  </div>
+</nav>
+
+<!-- Mobile drawer -->
+<aside class="mobile-drawer" [class.open]="isMenuOpen" role="dialog" [attr.aria-hidden]="!isMenuOpen">
+  <div class="drawer-header">
+    <span class="logo"><span class="logo-z">Z</span>omato</span>
+    <button class="close-drawer" (click)="closeAll()" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <ul class="drawer-links" role="list">
+    <li *ngFor="let link of navLinks; let i = index" [style.--i]="i">
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="drawer-active"
+        [routerLinkActiveOptions]="{ exact: link.exact }"
+        (click)="closeAll()"
+        class="drawer-link"
+      >
+        <span class="drawer-icon">{{ link.icon }}</span>
+        <span>{{ link.label }}</span>
+        <svg class="drawer-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </a>
+    </li>
+  </ul>
+
+  <div class="drawer-footer">
+    <button class="drawer-logout" (click)="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<router-outlet></router-outlet>

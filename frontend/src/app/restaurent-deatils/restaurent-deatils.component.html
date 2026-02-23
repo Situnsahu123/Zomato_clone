@@ -1,0 +1,175 @@
+<!-- Loading skeleton -->
+<div class="rd-page" *ngIf="loading">
+  <div class="sk-hero">
+    <div class="sk-img"></div>
+    <div class="sk-hero-body">
+      <div class="sk-line w50"></div>
+      <div class="sk-line w30"></div>
+      <div class="sk-line w40"></div>
+    </div>
+  </div>
+  <div class="menu-section">
+    <div class="sk-grid">
+      <div class="sk-menu-card" *ngFor="let n of [1,2,3,4]">
+        <div class="sk-m-img"></div>
+        <div class="sk-m-body">
+          <div class="sk-line w65"></div>
+          <div class="sk-line w40"></div>
+          <div class="sk-btn"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Error state -->
+<div class="rd-page" *ngIf="!loading && error">
+  <div class="state-block">
+    <span class="state-icon">😕</span>
+    <p>{{ error }}</p>
+    <a class="btn-red" routerLink="/restaurant">Back to Restaurants</a>
+  </div>
+</div>
+
+<!-- Main content -->
+<div class="rd-page" *ngIf="!loading && !error && restaurant">
+
+  <!-- ── Restaurant Hero ─────────────────────────────────── -->
+  <header class="r-hero">
+    <div class="r-hero-img-wrap">
+      <img
+        [src]="restaurant.image || 'https://placehold.co/1200x400/1a1a1a/555?text=Restaurant'"
+        [alt]="restaurant.name"
+        class="r-hero-img"
+      />
+      <div class="r-hero-overlay"></div>
+    </div>
+
+    <div class="r-hero-content">
+      <!-- Status -->
+      <span class="status-badge" [class.closed]="!restaurant.isOpen">
+        <span class="status-dot"></span>
+        {{ restaurant.isOpen ? 'Open Now' : 'Closed' }}
+      </span>
+
+      <h1 class="r-title">{{ restaurant.name }}</h1>
+
+      <p class="r-cuisine">{{ restaurant.cuisine.join(' · ') }}</p>
+
+      <div class="r-meta-row">
+        <!-- Rating -->
+        <span class="meta-chip amber">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          {{ restaurant.rating.toFixed(1) }}
+        </span>
+
+        <!-- Delivery time -->
+        <span class="meta-chip" *ngIf="restaurant.deliveryTime">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          {{ restaurant.deliveryTime }} min
+        </span>
+
+        <!-- Min order -->
+        <span class="meta-chip" *ngIf="restaurant.minOrderAmount">
+          Min ₹{{ restaurant.minOrderAmount }}
+        </span>
+
+        <!-- Address -->
+        <span class="meta-chip" *ngIf="restaurant.address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          {{ restaurant.address }}
+        </span>
+      </div>
+
+      <!-- Veg / NonVeg summary -->
+      <div class="diet-summary">
+        <span class="diet-chip veg">🟢 {{ vegCount }} Veg</span>
+        <span class="diet-chip nonveg">🔴 {{ nonVegCount }} Non-Veg</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Menu Section ────────────────────────────────────── -->
+  <section class="menu-section">
+
+    <div class="menu-header">
+      <h2 class="menu-title">Full Menu</h2>
+      <span class="menu-count">{{ filteredMenus.length }} item{{ filteredMenus.length === 1 ? '' : 's' }}</span>
+    </div>
+
+    <!-- Category pills -->
+    <div class="category-pills" *ngIf="categories.length > 1">
+      <button
+        *ngFor="let cat of categories"
+        class="pill"
+        [class.active]="activeCategory === cat"
+        (click)="setCategory(cat)"
+      >{{ cat }}</button>
+    </div>
+
+    <!-- Empty menu state -->
+    <div class="state-block slim" *ngIf="filteredMenus.length === 0">
+      <span class="state-icon">🍽️</span>
+      <p>No items in this category.</p>
+    </div>
+
+    <!-- Menu grid -->
+    <div class="menu-grid" *ngIf="filteredMenus.length > 0">
+      <article
+        class="menu-card"
+        *ngFor="let menu of filteredMenus; trackBy: trackByMenu; let i = index"
+        [style.--delay]="i * 0.04 + 's'"
+      >
+        <!-- Image -->
+        <div class="mc-img-wrap">
+          <img
+            [src]="menu.image || 'https://placehold.co/320x180/1a1a1a/555?text=No+Image'"
+            [alt]="menu.name"
+            loading="lazy"
+          />
+          <span class="veg-dot-badge" [class.nonveg]="!menu.isVeg"></span>
+          <span class="mc-cat-chip">{{ menu.category }}</span>
+        </div>
+
+        <!-- Body -->
+        <div class="mc-body">
+          <h4 class="mc-name">{{ menu.name }}</h4>
+          <p class="mc-desc">{{ menu.description || 'Freshly prepared, made to order.' }}</p>
+
+          <div class="mc-footer">
+            <span class="mc-price">₹{{ menu.price }}</span>
+            <button
+              class="add-btn"
+              [class.added]="isAdded(menu)"
+              [disabled]="isAdded(menu) || !restaurant.isOpen"
+              (click)="addToCart(menu)"
+              [title]="!restaurant.isOpen ? 'Restaurant is currently closed' : ''"
+            >
+              <span class="btn-default">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/>
+                </svg>
+                Add
+              </span>
+              <span class="btn-added">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Added!
+              </span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </section>
+</div>

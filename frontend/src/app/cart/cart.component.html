@@ -1,0 +1,143 @@
+<!-- Loading skeleton -->
+<div class="cart-page" *ngIf="loading">
+  <div class="cart-skeleton">
+    <div class="sk-header"></div>
+    <div class="sk-item" *ngFor="let n of [1,2,3]">
+      <div class="sk-img"></div>
+      <div class="sk-lines">
+        <div class="sk-line w60"></div>
+        <div class="sk-line w40"></div>
+      </div>
+      <div class="sk-price"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Error state -->
+<div class="cart-page" *ngIf="!loading && error">
+  <div class="state-block">
+    <span class="state-icon">⚠️</span>
+    <p>{{ error }}</p>
+    <button class="btn-red" (click)="loadCart()">Try Again</button>
+  </div>
+</div>
+
+<!-- Empty cart -->
+<div class="cart-page" *ngIf="!loading && !error && !hasItems">
+  <div class="state-block">
+    <div class="empty-icon">🛒</div>
+    <h2>Your cart is empty</h2>
+    <p>Add some delicious items from the menu!</p>
+    <a class="btn-red" routerLink="/fastfood">Browse Menu</a>
+  </div>
+</div>
+
+<!-- Cart with items -->
+<div class="cart-page" *ngIf="!loading && !error && hasItems">
+  <div class="cart-layout">
+
+    <!-- Left: Items list -->
+    <div class="cart-items-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Your Cart</h2>
+        <span class="item-count">{{ itemCount }} item{{ itemCount === 1 ? '' : 's' }}</span>
+      </div>
+
+      <div
+        class="cart-row"
+        *ngFor="let item of cart!.items; trackBy: trackByItem"
+        [class.removing]="isRemoving(item)"
+      >
+        <!-- Image -->
+        <div class="row-img-wrap">
+          <img
+            [src]="item.image || 'https://placehold.co/90x90/1a1a1a/555?text=Food'"
+            [alt]="item.name"
+            loading="lazy"
+          />
+        </div>
+
+        <!-- Info -->
+        <div class="row-info">
+          <h3 class="row-name">{{ item.name }}</h3>
+          <p class="row-unit-price">₹{{ item.price }} each</p>
+        </div>
+
+        <!-- Quantity stepper -->
+        <div class="qty-stepper">
+          <button
+            class="qty-btn"
+            (click)="decreaseQty(item)"
+            [attr.aria-label]="item.quantity === 1 ? 'Remove item' : 'Decrease quantity'"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" *ngIf="item.quantity > 1">
+              <path d="M5 12h14"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" *ngIf="item.quantity === 1">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4h6v2"/>
+            </svg>
+          </button>
+          <span class="qty-value">{{ item.quantity }}</span>
+          <button class="qty-btn" (click)="increaseQty(item)" aria-label="Increase quantity">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Line total -->
+        <div class="row-total">₹{{ item.price * item.quantity }}</div>
+
+        <!-- Remove button -->
+        <button
+          class="remove-btn"
+          (click)="removeItem(item)"
+          [disabled]="isRemoving(item)"
+          aria-label="Remove item"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Order summary -->
+    <aside class="summary-panel">
+      <h3 class="summary-title">Order Summary</h3>
+
+      <div class="summary-lines">
+        <div class="summary-row" *ngFor="let item of cart!.items">
+          <span class="sl-name">{{ item.name }} × {{ item.quantity }}</span>
+          <span class="sl-price">₹{{ item.price * item.quantity }}</span>
+        </div>
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <div class="summary-total">
+        <span>Total</span>
+        <span class="total-amount">₹{{ cart!.totalPrice }}</span>
+      </div>
+
+      <button class="btn-checkout" (click)="checkout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        Proceed to Checkout
+      </button>
+
+      <button
+        class="btn-clear"
+        (click)="clearCart()"
+        [disabled]="clearing"
+      >
+        {{ clearing ? 'Clearing…' : 'Clear Cart' }}
+      </button>
+    </aside>
+
+  </div>
+</div>

@@ -1,0 +1,153 @@
+<section class="ff-page">
+
+  <!-- ── Hero header ─────────────────────────────────────── -->
+  <header class="ff-hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">Delivered fast. Eaten faster.</p>
+      <h1 class="hero-title">Fast Food<br><em>Menu</em></h1>
+    </div>
+    <div class="hero-blob" aria-hidden="true"></div>
+  </header>
+
+  <!-- ── Controls bar ────────────────────────────────────── -->
+  <div class="controls-bar">
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Search food, restaurant…"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+      />
+      <button *ngIf="searchQuery" class="clear-search" (click)="searchQuery=''; onSearchChange()">✕</button>
+    </div>
+
+    <!-- Veg toggle -->
+    <button
+      class="veg-toggle"
+      [class.active]="vegOnly"
+      (click)="toggleVeg()"
+      [attr.aria-pressed]="vegOnly"
+      title="Veg only"
+    >
+      <span class="veg-dot"></span>
+      Veg Only
+    </button>
+
+    <!-- Category pills -->
+    <div class="category-pills" role="list">
+      <button
+        *ngFor="let cat of categories"
+        class="pill"
+        [class.active]="activeFilter === cat"
+        (click)="setFilter(cat)"
+        role="listitem"
+      >{{ cat }}</button>
+    </div>
+
+  </div>
+
+  <!-- ── Loading skeleton ─────────────────────────────────── -->
+  <div class="skeleton-grid" *ngIf="loading">
+    <div class="skeleton-card" *ngFor="let n of [1,2,3,4,5,6]">
+      <div class="sk-img"></div>
+      <div class="sk-body">
+        <div class="sk-line w60"></div>
+        <div class="sk-line w40"></div>
+        <div class="sk-line w80"></div>
+        <div class="sk-btn"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Error state ──────────────────────────────────────── -->
+  <div class="state-block" *ngIf="!loading && error">
+    <span class="state-icon">😕</span>
+    <p>{{ error }}</p>
+    <button class="retry-btn" (click)="loadMenus()">Retry</button>
+  </div>
+
+  <!-- ── Empty state ──────────────────────────────────────── -->
+  <div class="state-block" *ngIf="!loading && !error && filteredMenus.length === 0">
+    <span class="state-icon">🍽️</span>
+    <p>No items match your filters.</p>
+    <button class="retry-btn" (click)="clearFilters()">Clear filters</button>
+  </div>
+
+  <!-- ── Results count ────────────────────────────────────── -->
+  <p class="results-count" *ngIf="!loading && !error && filteredMenus.length > 0">
+    {{ filteredMenus.length }} item{{ filteredMenus.length === 1 ? '' : 's' }} found
+  </p>
+
+  <!-- ── Menu grid ────────────────────────────────────────── -->
+  <div class="menu-grid" *ngIf="!loading && !error && filteredMenus.length > 0">
+
+    <article
+      class="menu-card"
+      *ngFor="let menu of filteredMenus; trackBy: trackByMenu; let i = index"
+      [style.--delay]="i * 0.05 + 's'"
+    >
+      <!-- Image -->
+      <div class="card-img-wrap">
+        <img
+          [src]="menu.image || 'https://placehold.co/400x240/1a1a1a/666?text=No+Image'"
+          [alt]="menu.name"
+          loading="lazy"
+        />
+        <!-- Veg / Non-veg badge -->
+        <span class="veg-badge" [class.nonveg]="!menu.isVeg">
+          <span class="badge-dot"></span>
+        </span>
+        <!-- Category chip -->
+        <span class="cat-chip" *ngIf="menu.category">{{ menu.category }}</span>
+      </div>
+
+      <!-- Body -->
+      <div class="card-body">
+        <p class="restaurant-name" *ngIf="restaurantNames[menu.restaurantId]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          {{ restaurantNames[menu.restaurantId] }}
+        </p>
+
+        <h3 class="item-name">{{ menu.name }}</h3>
+        <p class="item-desc">{{ menu.description || 'A delicious, freshly prepared item.' }}</p>
+
+        <div class="card-footer">
+          <span class="price">₹{{ menu.price }}</span>
+
+          <button
+            class="add-btn"
+            [class.added]="isAdded(menu)"
+            (click)="addToCart(menu)"
+            [disabled]="isAdded(menu)"
+          >
+            <span class="btn-default">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/>
+              </svg>
+              Add
+            </span>
+            <span class="btn-added">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Added!
+            </span>
+          </button>
+        </div>
+      </div>
+
+    </article>
+
+  </div>
+
+</section>
